@@ -327,7 +327,31 @@ function buildCardMedia(card, options = {}) {
     media.appendChild(status);
   }
 
+  if (options.showGameChangerCategory && card.game_changer_category) {
+    const badge = document.createElement('span');
+
+    badge.className = `card-status-ribbon card-category-ribbon--${card.game_changer_category}`;
+    badge.textContent = formatGameChangerCategory(card.game_changer_category);
+    media.appendChild(badge);
+  }
+
   return media;
+}
+
+const GAME_CHANGER_CATEGORY_LABELS = {
+  advantage: 'Resource Advantage',
+  fastmana: 'Fast Mana',
+  tutor: 'Tutor',
+  disruption: 'Disruption',
+  combo: 'Combo',
+};
+
+function formatGameChangerCategory(category) {
+  if (GAME_CHANGER_CATEGORY_LABELS[category]) {
+    return GAME_CHANGER_CATEGORY_LABELS[category];
+  }
+
+  return category.charAt(0).toUpperCase() + category.slice(1);
 }
 
 function buildCardCaption(card, options = {}) {
@@ -380,7 +404,9 @@ function renderResults(cards, notFound) {
     gamechangerResults.hidden = gameChangerCards.length === 0;
 
     if (gameChangerCards.length) {
-      renderCardList(gamechangerList, gameChangerCards);
+      renderCardList(gamechangerList, gameChangerCards, {
+        showGameChangerCategory: true,
+      });
     } else {
       clearList(gamechangerList);
     }
